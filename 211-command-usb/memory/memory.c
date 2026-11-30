@@ -159,8 +159,8 @@ void boot_info(void)
     uint32_t gpio_in_value = *gpio_in;
     uint32_t led_bit = (gpio_in_value >> pin) & 1u;
 
-    bool sdk_led_bit = gpio_get(PICO_DEFAULT_LED_PIN);     
-       
+    bool sdk_led_bit = gpio_get(pin);
+    
     printf("vector table   0x%08x\n", (unsigned)VECTOR_TABLE);
     printf("  stack top    0x%08x\n", (unsigned)stack_top);
     printf("  reset        0x%08x\n", (unsigned)reset_handler);
