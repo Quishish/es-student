@@ -5,6 +5,7 @@
 #include "hardware/regs/sio.h"
 #include "pico/stdlib.h"
 #include "command.h"
+#include "led.h"
 
 int main(void);
 
@@ -153,7 +154,11 @@ void boot_info(void)
 
     volatile uint32_t *gpio_in = (volatile uint32_t *)(SIO_BASE + SIO_GPIO_IN_OFFSET);
 
-    uint32_t led_bit = (*gpio_in >> PICO_DEFAULT_LED_PIN) & 1u;
+    uint32_t pin = led_pin();
+
+    uint32_t gpio_in_value = *gpio_in;
+    uint32_t led_bit = (gpio_in_value >> pin) & 1u;
+
     bool sdk_led_bit = gpio_get(PICO_DEFAULT_LED_PIN);     
        
     printf("vector table   0x%08x\n", (unsigned)VECTOR_TABLE);
