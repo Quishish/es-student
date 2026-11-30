@@ -1,0 +1,45 @@
+задание: 2.1.6
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 5044735360684E1C
+порт: COM10
+начало: 2026-11-30T22:07:03
+   0.000 --> boot_info
+   0.194 <-- boot_info
+   0.195 <-- dbg readline:122 got boot_info
+   0.196 <-- vector table   0x10000100
+   0.197 <-- stack top    0x20042000
+   0.197 <-- reset        0x100001f7
+   0.198 <-- reset (even) 0x100001f6
+   0.199 <-- gpio in        0xd0000004
+   0.199 <-- led bit      0
+   0.200 <-- gpio_get     0
+   2.225 --> enable
+   2.356 <-- enable
+   2.358 <-- dbg readline:122 got enable
+   2.360 <-- inf cmd_enable:35 led on
+   4.389 --> boot_info
+   4.576 <-- boot_info
+   4.578 <-- dbg readline:122 got boot_info
+   4.579 <-- vector table   0x10000100
+   4.580 <-- stack top    0x20042000
+   4.581 <-- reset        0x100001f7
+   4.581 <-- reset (even) 0x100001f6
+   4.582 <-- gpio in        0xd0000004
+   4.583 <-- led bit      1
+   4.584 <-- gpio_get     1
+   6.608 --> disable
+   6.757 <-- disable
+   6.758 <-- dbg readline:122 got disable
+   6.759 <-- inf cmd_disable:41 led off
+   8.776 --> boot_info
+   8.957 <-- boot_info
+   8.958 <-- dbg readline:122 got boot_info
+   8.958 <-- vector table   0x10000100
+   8.958 <-- stack top    0x20042000
+   8.959 <-- reset        0x100001f7
+   8.959 <-- reset (even) 0x100001f6
+   8.959 <-- gpio in        0xd0000004
+   8.959 <-- led bit      0
+   8.959 <-- gpio_get     0
+итог: отправлено команд 5, принято строк 33
