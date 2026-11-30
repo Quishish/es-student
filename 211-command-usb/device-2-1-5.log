@@ -3,14 +3,14 @@
 устройство: 2e8a:000a
 серийный номер: 5044735360684E1C
 порт: COM10
-начало: 2026-11-30T22:05:12
+начало: 2026-11-30T22:53:15
    0.000 --> dev_info
-   0.174 <-- dev_info
-   0.177 <-- dbg readline:117 got dev_info
-   0.180 <-- struct          address     size offset value
-   0.182 <-- device_card     0x20000fc8    24
-   0.184 <-- - version       0x20000fcc     4      4 0x00010000
-   0.186 <-- - name          0x20000fd0    13      8 es-cmd-usb
-   0.187 <-- - revision      0x20000fc8     1      0 2
-   0.187 <-- fields 18, sizeof 24, padding 6
+   0.162 <-- dev_info
+   0.165 <-- dbg readline:122 got dev_info
+   0.167 <-- struct          address     size offset value
+   0.167 <-- device_card     0x20000fc8    20
+   0.168 <-- - version       0x20000fc8     4      0 0x00010000
+   0.168 <-- - name          0x20000fcc    13      4 es-cmd-usb
+   0.169 <-- - revision      0x20000fd9     1     17 2
+   0.169 <-- fields 18, sizeof 20, padding 2
 итог: отправлено команд 1, принято строк 8
