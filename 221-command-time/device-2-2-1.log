@@ -3,24 +3,22 @@
 устройство: 2e8a:000a
 серийный номер: 5044735360684E1C
 порт: COM10
-начало: 2026-11-30T23:17:51
+начало: 2026-12-03T00:44:09
    0.000 --> clk_info
-   0.167 <-- clk_info
-   0.169 <-- dbg readline:128 got clk_info
-   0.172 <-- signal     set_khz measured_khz
-   0.173 <-- clk_ref      12000        12001
-   0.174 <-- clk_sys     125000       125000
-   0.175 <-- clk_peri    125000       125000
-   0.176 <-- clk_usb      48000        48000
-   0.177 <-- clk_adc      48000        48000
-   0.178 <-- rosc             -         5704
-   2.035 --> info
-   2.133 <-- info
-   2.136 <-- dbg readline:128 got info
-   2.136 <-- project: 221-command-time
-   2.138 <-- repo: https://github.com/Quishish/es-student
-   2.138 <-- board: pico
-   2.139 <-- serial: 5044735360684E1C
-   2.140 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   2.141 <-- pico-sdk: 2.3.0
-итог: отправлено команд 2, принято строк 17
+   0.002 <-- clk_info
+   0.004 <-- signal     set_khz measured_khz
+   0.006 <-- clk_ref      12000        12001
+   0.008 <-- clk_sys     125000       125000
+   0.010 <-- clk_peri    125000       125001
+   0.011 <-- clk_usb      48000        48000
+   0.013 <-- clk_adc      48000        48000
+   0.017 <-- rosc             -         5701
+   2.066 --> info
+   2.067 <-- info
+   2.070 <-- project: 221-command-time
+   2.074 <-- repo: https://github.com/L3V666/es-student
+   2.075 <-- board: pico
+   2.076 <-- serial: 5044735360684E1C
+   2.079 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   2.081 <-- pico-sdk: 2.3.0
+итог: отправлено команд 2, принято строк 15

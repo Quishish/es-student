@@ -28,7 +28,7 @@ bool led_is_on(void)
     return led_state;
 }
 
-uint32_t led_pin(void)
+uint led_pin(void)
 {
     return LED_PIN;
 }

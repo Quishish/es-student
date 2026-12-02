@@ -1,16 +1,16 @@
 #pragma once
 
-#include <stdio.h>
 #include <stdint.h>
-#include <stddef.h>
 
 #define DEVICE_NAME "es-led-module"
 #define FIRMWARE_VERSION "1.1.0"
 
 #define DEVICE_PROJECT "221-command-time"
-#define DEVICE_REPO "https://github.com/Quishish/es-student"
+#define DEVICE_REPO "https://github.com/L3V666/es-student"
 
-void device_info(void);
+#ifndef DEVICE_BOARD
+#define DEVICE_BOARD "unknown"
+#endif
 
 struct info_t
 {
@@ -21,9 +21,5 @@ struct info_t
 
 extern struct info_t device_card;
 
+void device_info(void);
 void dev_info(void);
-
-#ifndef DEVICE_BOARD
-#define DEVICE_BOARD "unknown"
-#endif
-

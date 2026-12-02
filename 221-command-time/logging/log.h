@@ -2,22 +2,13 @@
 
 #include <stdio.h>
 
-#define DEVICE_NAME "es-led-module"
-#define FIRMWARE_VERSION "1.0.0"
-
 #define LOG_LEVEL_ERR 1
 #define LOG_LEVEL_INF 2
 #define LOG_LEVEL_DBG 3
 
-#define LOG_INF(...)                                \
-    do                                              \
-    {                                               \
-        if (LOG_LEVEL >= LOG_LEVEL_INF)             \
-        {                                           \
-            log_prefix("inf", __func__, __LINE__);  \
-            printf(__VA_ARGS__);                    \
-        }                                           \
-    } while (0)
+#ifndef LOG_LEVEL
+#define LOG_LEVEL LOG_LEVEL_INF
+#endif
 
 void log_version(void);
 void log_prefix(const char *level, const char *function, int line);
@@ -30,7 +21,17 @@ void log_prefix(const char *level, const char *function, int line);
             log_prefix("err", __func__, __LINE__);  \
             printf(__VA_ARGS__);                    \
         }                                           \
-    } while(0) 
+    } while (0)
+
+#define LOG_INF(...)                                \
+    do                                              \
+    {                                               \
+        if (LOG_LEVEL >= LOG_LEVEL_INF)             \
+        {                                           \
+            log_prefix("inf", __func__, __LINE__);  \
+            printf(__VA_ARGS__);                    \
+        }                                           \
+    } while (0)
 
 #define LOG_DBG(...)                                \
     do                                              \
@@ -40,8 +41,4 @@ void log_prefix(const char *level, const char *function, int line);
             log_prefix("dbg", __func__, __LINE__);  \
             printf(__VA_ARGS__);                    \
         }                                           \
-    } while(0);
-
-#ifndef LOG_LEVEL
-#define LOG_LEVEL LOG_LEVEL_DBG
-#endif
+    } while (0)

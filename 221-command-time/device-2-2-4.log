@@ -1,0 +1,29 @@
+задание: 2.2.4
+проект: 221-command-time
+устройство: 2e8a:000a
+серийный номер: 5044735360684E1C
+порт: COM10
+начало: 2026-12-03T00:44:48
+   0.001 --> main_time_reset
+   0.002 <-- main_time_reset
+   0.003 <-- max reset
+   2.054 --> main_time_exec
+   2.057 <-- main_time_exec
+   2.060 <-- iteration avg 2.58 us, max 142 us
+   3.092 --> calc_pi
+   3.093 <-- calc_pi
+   7.727 <-- pi: 3.14159165
+   7.728 <-- time: 4634 ms
+   9.170 --> main_time_exec
+   9.172 <-- main_time_exec
+   9.175 <-- iteration avg 5.75 us, max 4634950 us
+  14.314 --> main_time_exec
+  14.316 <-- main_time_exec
+  14.319 <-- iteration avg 2.71 us, max 4634950 us
+  15.336 --> main_time_reset
+  15.337 <-- main_time_reset
+  15.339 <-- max reset
+  16.353 --> main_time_exec
+  16.354 <-- main_time_exec
+  16.356 <-- iteration avg 2.66 us, max 68 us
+итог: отправлено команд 7, принято строк 15

@@ -1,21 +1,20 @@
 #include "pico/stdlib.h"
-#include "hardware/regs/addressmap.h"
-#include "hardware/regs/sio.h"
-
 #include "led.h"
 #include "log.h"
 #include "device.h"
 #include "memory.h"
-#include "command.h"
 #include "clock.h"
-
-#include <stdio.h>
+#include "profiling.h"
+#include "command.h"
 #include <string.h>
-#include <stdlib.h>
-
-#define LINE_SIZE 32
 
 const uint BLINK_HALF_PERIOD_MS = 500;
+
+// Прикидка: за член ряда 4 операции с double, 175 + 110 + 190 + 110 = 585 тактов;
+// 1 000 000 членов по 585 тактов при 125 МГц — около 4,7 с.
+const uint CALC_PI_TERMS = 1000000;
+
+volatile double pi_result;
 
 uint64_t last_toggle_us = 0;
 
@@ -29,9 +28,6 @@ void blink(void)
         led_toggle();
     }
 }
-
-char line[LINE_SIZE];
-uint line_length = 0;
 
 void cmd_info(void)
 {
@@ -48,40 +44,96 @@ void cmd_ping(void)
     printf("pong\n");
 }
 
-void cmd_mem_info(void) {
+void cmd_mem_info(void)
+{
     mem_info();
 }
 
-void cmd_fw_info(void) {
+void cmd_fw_info(void)
+{
     fw_info();
 }
 
-void cmd_dev_info(void){
+void cmd_dev_info(void)
+{
     dev_info();
 }
 
-void cmd_boot_info(void){
+void cmd_boot_info(void)
+{
     boot_info();
 }
 
-void cmd_clk_info(void){
+void cmd_clk_info(void)
+{
     clk_info();
 }
 
-void cmd_uptime(void){
+void cmd_uptime(void)
+{
     uptime();
+}
+
+void cmd_clk_sys_low(void)
+{
+    clk_sys_low();
+}
+
+void cmd_clk_sys_default(void)
+{
+    clk_sys_default();
+}
+
+double calc_pi(uint terms)
+{
+    double sum = 0.0;
+    double sign = 1.0;
+
+    for (uint k = 0; k < terms; k++)
+    {
+        sum += sign / (2.0 * k + 1.0);
+        sign = -sign;
+    }
+
+    return 4.0 * sum;
+}
+
+void cmd_calc_pi(void)
+{
+    uint64_t start_us = time_us_64();
+    pi_result = calc_pi(CALC_PI_TERMS);
+    uint64_t spent_us = time_us_64() - start_us;
+
+    printf("pi: %.8f\n", pi_result);
+    printf("time: %llu ms\n", (unsigned long long)(spent_us / 1000));
+}
+
+void cmd_main_time_exec(void)
+{
+    printf("iteration avg %.2f us, max %u us\n", profiling_avg_us(), (unsigned)profiling_max_us());
+}
+
+void cmd_main_time_reset(void)
+{
+    profiling_reset_max();
+    printf("max reset\n");
 }
 
 const struct command_t commands[] = {
     { "info", cmd_info },
     { "version", cmd_version },
     { "ping", cmd_ping },
-    { "mem_info", cmd_mem_info},
-    { "fw_info", cmd_fw_info},
-    { "dev_info", cmd_dev_info},
-    { "boot_info", cmd_boot_info},
-    { "clk_info", cmd_clk_info},
-    { "uptime", cmd_uptime},
+    { "mem_info", cmd_mem_info },
+    { "fw_info", cmd_fw_info },
+    { "dev_info", cmd_dev_info },
+    { "boot_info", cmd_boot_info },
+    { "clk_info", cmd_clk_info },
+    { "clk_sys_low", cmd_clk_sys_low },
+    { "clk_sys_default", cmd_clk_sys_default },
+    { "uptime", cmd_uptime },
+    { "calc_pi", cmd_calc_pi },
+    { "main_time_exec", cmd_main_time_exec },
+    { "main_time_reset", cmd_main_time_reset },
 };
 
 const uint command_count = sizeof(commands) / sizeof(commands[0]);
@@ -89,7 +141,7 @@ const uint command_count = sizeof(commands) / sizeof(commands[0]);
 void handle_command(const char *command)
 {
     for (uint i = 0; i < command_count; i++)
-    {   
+    {
         if (strcmp(command, commands[i].name) == 0)
         {
             if (commands[i].handler != NULL)
@@ -104,12 +156,18 @@ void handle_command(const char *command)
     LOG_ERR("unknown command: %s\n", command);
 }
 
-void readline(void) {
+#define LINE_SIZE 32
+
+char line[LINE_SIZE];
+uint line_length = 0;
+
+void read_line(void)
+{
     int symbol = getchar_timeout_us(0);
 
     if (symbol == PICO_ERROR_TIMEOUT)
     {
-    return;
+        return;
     }
 
     if (symbol == '\r' || symbol == '\n')
@@ -139,14 +197,12 @@ int main()
 {
     stdio_init_all();
     led_init();
-
-    bool led = false;
-    bool previous = false;
+    profiling_init();
 
     while (1)
     {
+        profiling_iteration();
         blink();
-        
-        readline();
+        read_line();
     }
 }

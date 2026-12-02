@@ -1,16 +1,15 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+
 #include "hardware/regs/addressmap.h"
-#include "hardware/regs/sio.h"
 #include "pico/stdlib.h"
 #include "command.h"
+#include "device.h"
+#include "hardware/gpio.h"
 #include "led.h"
 
 int main(void);
-
-#define DEVICE_PROJECT "211-command-usb"
-
 
 uint32_t data_variable = 100;
 uint32_t bss_variable;
@@ -42,7 +41,8 @@ void mem_info(void)
     uintptr_t sram_end = sram_start + 264 * 1024;
     uintptr_t rom_start = ROM_BASE;
     uintptr_t rom_end = rom_start + 16 * 1024;
-     uintptr_t image_start = (uintptr_t)&__flash_binary_start;
+
+    uintptr_t image_start = (uintptr_t)&__flash_binary_start;
     uintptr_t image_end = (uintptr_t)&__flash_binary_end;
     uintptr_t boot2_start = (uintptr_t)&__boot2_start__;
     uintptr_t boot2_end = (uintptr_t)&__boot2_end__;
@@ -104,16 +104,18 @@ void fw_info(void)
     if (heap_variable != NULL)
     {
         *heap_variable = 1951;
-    }   
+    }
 
     uint16_t *main_code = (uint16_t *)((uintptr_t)main & ~1u);
     uint16_t *fw_info_code = (uint16_t *)((uintptr_t)fw_info & ~1u);
+
     printf("object          address     value\n");
     printf("main            0x%08x  0x%04x\n",
            (unsigned)(uintptr_t)main, (unsigned)*main_code);
     printf("fw_info         0x%08x  0x%04x\n",
            (unsigned)(uintptr_t)fw_info, (unsigned)*fw_info_code);
     printf("commands        0x%08x\n", (unsigned)(uintptr_t)commands);
+
     for (uint i = 0; i < command_count; i++)
     {
         printf("- %-13s 0x%08x\n",
@@ -152,15 +154,11 @@ void boot_info(void)
     uint32_t stack_top = vectors[0];
     uint32_t reset_handler = vectors[1];
 
-    volatile uint32_t *gpio_in = (volatile uint32_t *)(SIO_BASE + SIO_GPIO_IN_OFFSET);
+    volatile uint32_t *gpio_in = (volatile uint32_t *)0xd0000004;
+    uint pin = led_pin();
+    uint32_t led_bit = (*gpio_in >> pin) & 1u;
+    bool sdk_led_bit = gpio_get(led_pin());
 
-    uint32_t pin = led_pin();
-
-    uint32_t gpio_in_value = *gpio_in;
-    uint32_t led_bit = (gpio_in_value >> pin) & 1u;
-
-    bool sdk_led_bit = gpio_get(pin);
-    
     printf("vector table   0x%08x\n", (unsigned)VECTOR_TABLE);
     printf("  stack top    0x%08x\n", (unsigned)stack_top);
     printf("  reset        0x%08x\n", (unsigned)reset_handler);

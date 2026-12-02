@@ -1,8 +1,6 @@
-#pragma once 
-
-#include <stdio.h>
-#include "pico/stdlib.h"
-#include "hardware/clocks.h"
+#pragma once
 
 void clk_info(void);
 void uptime(void);
+void clk_sys_low(void);
+void clk_sys_default(void);
