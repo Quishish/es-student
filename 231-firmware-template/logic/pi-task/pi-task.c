@@ -1,73 +1,50 @@
 #include "pi-task/pi-task.h"
 #include "systime/systime.h"
 
-// Один член: около 585 тактов / 125 МГц = 4,68 мкс.
-// 100 членов: около 468 мкс, меньше 0,5 мс; проверить на плате.
-#define PI_TERMS_PER_CALL 100
-
-static pi_state_t pi_state = PI_STATE_NOT_STARTED;
+// About 585 cycles per term at 125 MHz: 64 terms take about 0.30 ms, below 0.5 ms.
+static const uint32_t PI_TERMS_PER_CALL = 64;
+static pi_state_t state;
+static uint32_t total_terms;
 static uint32_t pi_k;
-static uint32_t pi_n;
-static double pi_sum;
-static double pi_sign;
-static double pi_result;
+static double sum;
+static double sign;
+static double value;
 static uint64_t start_us;
-static uint64_t finish_us;
+static uint64_t elapsed_ms;
 
+void pi_task_init(void)
+{
+    state = PI_NOT_STARTED;
+}
 bool pi_task_start(uint32_t terms)
 {
-    if (pi_state == PI_STATE_RUNNING || terms == 0)
-    {
-        return false;
-    }
-    pi_n = terms;
+    if (state == PI_RUNNING || terms == 0) return false;
+    total_terms = terms;
     pi_k = 0;
-    pi_sum = 0.0;
-    pi_sign = 1.0;
+    sum = 0.0;
+    sign = 1.0;
+    elapsed_ms = 0;
     start_us = systime_us();
-    pi_state = PI_STATE_RUNNING;
+    state = PI_RUNNING;
     return true;
 }
-
 void pi_task_handle(void)
 {
-    if (pi_state != PI_STATE_RUNNING)
-    {
-        return;
+    if (state != PI_RUNNING) return;
+    // Subtract first: the last batch also works for UINT32_MAX terms.
+    uint32_t remaining = total_terms - pi_k;
+    uint32_t batch = remaining < PI_TERMS_PER_CALL ? remaining : PI_TERMS_PER_CALL;
+    for (uint32_t n = 0; n < batch; ++n, ++pi_k) {
+        sum += sign / (2.0 * pi_k + 1.0);
+        sign = -sign;
     }
-
-    uint32_t end = pi_k + PI_TERMS_PER_CALL;
-    // При переполнении или выходе за число членов ограничиваем порцию.
-    if (end < pi_k || end > pi_n)
-    {
-        end = pi_n;
-    }
-    for (; pi_k < end; pi_k++)
-    {
-        pi_sum += pi_sign / (2.0 * pi_k + 1.0);
-        pi_sign = -pi_sign;
-    }
-
-    if (pi_k == pi_n)
-    {
-        pi_result = 4.0 * pi_sum;
-        finish_us = systime_us();
-        pi_state = PI_STATE_READY;
+    if (pi_k == total_terms) {
+        value = 4.0 * sum;
+        elapsed_ms = (systime_us() - start_us) / 1000;
+        state = PI_READY;
     }
 }
-
-pi_state_t pi_task_get_state(void)
+void pi_task_get_result(pi_result_t *result)
 {
-    return pi_state;
-}
-
-bool pi_task_get_result(double *result, uint64_t *elapsed_ms)
-{
-    if (pi_state != PI_STATE_READY)
-    {
-        return false;
-    }
-    *result = pi_result;
-    *elapsed_ms = (finish_us - start_us) / 1000;
-    return true;
+    *result = (pi_result_t){.state = state, .value = value, .elapsed_ms = elapsed_ms};
 }
